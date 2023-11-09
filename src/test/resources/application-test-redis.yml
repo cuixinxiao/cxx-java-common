@@ -1,0 +1,6 @@
+spring:
+  redis:
+    host: 192.168.4.0
+    database: 1
+    password: dataPlatRedisDev
+    port: 6379
