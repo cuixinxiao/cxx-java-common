@@ -1,10 +1,10 @@
 package top.tresman.cxxcommon.utils;
 
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.data.redis.core.Cursor;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.ScanOptions;
 import org.springframework.stereotype.Component;
-import org.springframework.util.CollectionUtils;
 
 import javax.annotation.Resource;
 import java.util.*;
@@ -129,7 +129,7 @@ public class RedisUtils {
         redisTemplate.opsForHash().delete(key, hashKey);
     }
 
-    public Cursor<Map.Entry<Object, Object>> hScan(String key) {
+    public Cursor<Map.Entry<Object, Object>> hscan(String key) {
         return redisTemplate.opsForHash().scan(key, ScanOptions.NONE);
     }
 
@@ -154,7 +154,7 @@ public class RedisUtils {
         return keys.stream().map(Object::toString).collect(Collectors.toSet());
     }
 
-    public <T> List<T> hmget(String key, List<String> hashKeyList, Class<T> clazz) {
+    public <T> List<T> hmget(String key, Collection<String> hashKeyList, Class<T> clazz) {
         if (CollectionUtils.isEmpty(hashKeyList)) {
             return null;
         }
