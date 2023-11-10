@@ -1,15 +1,18 @@
 package top.tresman.cxxcommon.utils;
 
 import org.apache.commons.collections4.CollectionUtils;
-import org.junit.jupiter.api.Test;
+import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.redis.core.Cursor;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.junit4.SpringRunner;
 import org.springframework.util.Assert;
 
 import javax.annotation.Resource;
 import java.util.*;
 
+@RunWith(SpringRunner.class)
 @SpringBootTest
 @ActiveProfiles("test-redis")
 public class RedisUtilsTest {
