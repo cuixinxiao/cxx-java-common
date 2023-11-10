@@ -64,45 +64,46 @@ public class RedisUtilsTest {
     @Test
     public void testHashOps() {
         String key = "cxxHash";
-        redisUtils.hset(key, "id", "1");
-        redisUtils.hset(key, "name", "张三");
+        redisUtils.hSet(key, "id", "1");
+        redisUtils.hSet(key, "name", "张三");
 
-        Assert.isTrue(redisUtils.hexists(key, "id"), "hset设置失败");
-        String id = redisUtils.hget(key, "id", String.class);
+        Assert.isTrue(redisUtils.hExists(key, "id"), "hset设置失败");
+        String id = redisUtils.hGet(key, "id", String.class);
         Assert.isTrue(Objects.equals(id, "1"), "hget获取错误");
 
         Map<String, Object> inMap = new HashMap<>();
         inMap.put("id", "2");
         inMap.put("name", "李四");
 
-        redisUtils.hmset(key, inMap);
-        id = redisUtils.hget(key, "id", String.class);
+        redisUtils.hMSet(key, inMap);
+        id = redisUtils.hGet(key, "id", String.class);
         Assert.isTrue("2".equals(id), "hmset设置失败");
 
-        List<String> hmget = redisUtils.hmget(key, inMap.keySet(), String.class);
+        List<String> hmget = redisUtils.hMGet(key, inMap.keySet(), String.class);
         Assert.isTrue(hmget.contains("2"), "hmget获取错误");
         Assert.isTrue(hmget.contains("李四"), "hmget获取错误");
 
         Map<String, String> resMap = new HashMap<>();
-        Cursor<Map.Entry<Object, Object>> cursor = redisUtils.hscan(key);
+        Cursor<Map.Entry<Object, Object>> cursor = redisUtils.hScan(key);
         while (cursor.hasNext()) {
-            redisUtils.hscan(cursor, String.class, resMap);
+            Map.Entry<Object, Object> next = cursor.next();
+            resMap.put(next.getKey().toString(), next.getValue().toString());
         }
 
         Assert.isTrue("2".equals(resMap.get("id")), "hscan获取失败");
         Assert.isTrue("李四".equals(resMap.get("name")), "hscan获取失败");
 
-        Set<String> hkeys = redisUtils.hkeys(key);
+        Set<String> hkeys = redisUtils.hKeys(key);
         Assert.isTrue(CollectionUtils.isEqualCollection(inMap.keySet(), hkeys), "hkeys获取错误");
 
-        List<String> hvalues = redisUtils.hvalues(key, String.class);
+        List<String> hvalues = redisUtils.hValues(key, String.class);
         Assert.isTrue(CollectionUtils.isEqualCollection(inMap.values(), hvalues), "hvalues获取错误");
 
-        Long hsize = redisUtils.hsize(key);
+        Long hsize = redisUtils.hLen(key);
         Assert.isTrue(Objects.equals(hsize, (long) 2), "hsize方法错误");
 
-        redisUtils.hdel(key, "id");
-        Assert.isTrue(!redisUtils.hexists(key, "id"), "hdel删除失败");
+        redisUtils.hDel(key, "id");
+        Assert.isTrue(!redisUtils.hExists(key, "id"), "hdel删除失败");
 
         redisUtils.delete(key);
     }
