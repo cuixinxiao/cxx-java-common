@@ -1,8 +1,7 @@
 package top.tresman.cxxcommon.config;
 
-import com.fasterxml.jackson.annotation.JsonAutoDetect;
-import com.fasterxml.jackson.annotation.PropertyAccessor;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -14,30 +13,46 @@ import org.springframework.data.redis.serializer.StringRedisSerializer;
 @Configuration
 @EnableCaching
 public class RedisConfig {
+    @Value("${redis.prefix:}")
+    private String prefix;
 
     @Bean
-    public RedisTemplate<String, Object> redisTemplate(RedisConnectionFactory redisConnectionFactory) {
+    public RedisTemplate<String, Object> redisTemplate(
+            RedisConnectionFactory connectionFactory) {
+
         RedisTemplate<String, Object> template = new RedisTemplate<>();
-        template.setConnectionFactory(redisConnectionFactory);
+        template.setConnectionFactory(connectionFactory);
 
-        ObjectMapper om = new ObjectMapper();
-        om.setVisibility(PropertyAccessor.ALL, JsonAutoDetect.Visibility.ANY);
-        // 不转换值为 null 的对象
-        // om.setSerializationInclusion(JsonInclude.Include.NON_NULL);
+        // 创建自定义 ObjectMapper
+        ObjectMapper objectMapper = new ObjectMapper();
+        objectMapper.activateDefaultTyping(
+                objectMapper.getPolymorphicTypeValidator(),
+                ObjectMapper.DefaultTyping.NON_FINAL
+        );
 
-        Jackson2JsonRedisSerializer<Object> jackson2JsonRedisSerializer = new Jackson2JsonRedisSerializer<>(Object.class);
-        jackson2JsonRedisSerializer.setObjectMapper(om);
+        // ✅ 推荐方式：通过构造函数注入 ObjectMapper
+        Jackson2JsonRedisSerializer<Object> serializer =
+                new Jackson2JsonRedisSerializer<>(objectMapper, Object.class);
 
-        StringRedisSerializer stringRedisSerializer = new StringRedisSerializer();
+        // Key 序列化
+        template.setKeySerializer(new StringRedisSerializer() {
+            @Override
+            public String deserialize(byte[] bytes) {
+                String key = super.deserialize(bytes);
+                assert key != null;
+                return key.startsWith(prefix) ? key.substring(9) : key; // 去除前缀
+            }
 
-        // key 采用 string 的序列化方式
-        template.setKeySerializer(stringRedisSerializer);
-        // value 采用 jackson 的序列化方式
-        template.setValueSerializer(jackson2JsonRedisSerializer);
-        // hash 的 key 采用 string 的序列化方式
-        template.setHashKeySerializer(stringRedisSerializer);
-        // hash 的 value 采用 jackson 的序列化方式
-        template.setHashValueSerializer(jackson2JsonRedisSerializer);
+            @Override
+            public byte[] serialize(String key) {
+                return super.serialize(prefix + key); // 添加前缀
+            }
+        });
+        // Value 序列化
+        template.setValueSerializer(serializer);
+        // Hash value 序列化
+        template.setHashValueSerializer(serializer);
+
         template.afterPropertiesSet();
 
         return template;

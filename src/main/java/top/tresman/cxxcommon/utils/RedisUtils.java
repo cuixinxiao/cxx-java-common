@@ -1,5 +1,6 @@
 package top.tresman.cxxcommon.utils;
 
+import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.data.redis.core.Cursor;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -7,7 +8,6 @@ import org.springframework.data.redis.core.ScanOptions;
 import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.Resource;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
@@ -16,7 +16,7 @@ import java.util.stream.Collectors;
 public class RedisUtils {
 
     private static final Long DEFAULT_EXPIRE_SECONDS = 7200L;
-
+    
     private static final Long DEFAULT_LOCK_OVERTIME = 10L;
 
     @Resource

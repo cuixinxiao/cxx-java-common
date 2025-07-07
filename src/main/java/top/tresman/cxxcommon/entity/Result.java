@@ -24,6 +24,10 @@ public class Result<T> {
         this.message = message;
     }
 
+    public static Result<Void> success() {
+        return new Result<>(ErrorCode.OK, "success");
+    }
+
     public static <T> Result<T> success(T data) {
         return new Result<>(ErrorCode.OK, "success", data);
     }

@@ -1,5 +1,6 @@
 package top.tresman.cxxcommon.utils;
 
+import jakarta.annotation.Resource;
 import org.apache.commons.collections4.CollectionUtils;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -9,12 +10,11 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit4.SpringRunner;
 import org.springframework.util.Assert;
 
-import javax.annotation.Resource;
 import java.util.*;
 
 @RunWith(SpringRunner.class)
 @SpringBootTest
-@ActiveProfiles("test-redis")
+@ActiveProfiles("dev")
 public class RedisUtilsTest {
 
     @Resource
