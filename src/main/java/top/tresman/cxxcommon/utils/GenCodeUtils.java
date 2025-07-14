@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.generator.FastAutoGenerator;
 import com.baomidou.mybatisplus.generator.engine.FreemarkerTemplateEngine;
 import lombok.Data;
 import org.apache.commons.lang3.StringUtils;
-import top.tresman.cxxcommon.constants.ErrorCode;
+import top.tresman.cxxcommon.entity.constants.ErrorCode;
 import top.tresman.cxxcommon.exception.ApiException;
 
 @Data

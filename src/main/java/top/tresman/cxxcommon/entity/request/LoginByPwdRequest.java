@@ -8,6 +8,7 @@ import java.io.Serial;
 import java.io.Serializable;
 
 @Data
+@NotNull(message = "登录参数不能为空")
 public class LoginByPwdRequest implements Serializable {
     @Serial
     private static final long serialVersionUID = 4660559084959256847L;
@@ -18,5 +19,6 @@ public class LoginByPwdRequest implements Serializable {
     @NotNull(message = "密码不能为空")
     @Size(min = 32, max = 32, message = "密码必须使用md5加密传输")
     private String password;
+
     private String code;
 }

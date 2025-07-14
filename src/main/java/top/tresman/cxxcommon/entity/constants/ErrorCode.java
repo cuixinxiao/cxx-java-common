@@ -1,4 +1,4 @@
-package top.tresman.cxxcommon.constants;
+package top.tresman.cxxcommon.entity.constants;
 
 public class ErrorCode {
     /**
@@ -65,6 +65,7 @@ public class ErrorCode {
      * 系统维护中
      */
     public static final String MAINTAIN = "50000";
+    public static final String SYS_ERR = "50001";
 
     /**
      * 第三方接口错误

@@ -1,6 +1,6 @@
 package top.tresman.cxxcommon.entity;
 
-import top.tresman.cxxcommon.constants.ErrorCode;
+import top.tresman.cxxcommon.entity.constants.ErrorCode;
 
 public class Result<T> {
 
