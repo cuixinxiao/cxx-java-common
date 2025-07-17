@@ -2,6 +2,7 @@ package top.tresman.cxxcommon.exception;
 
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -58,15 +59,28 @@ public class ExceptionHandler {
         return Result.error(ErrorCode.BAD_ARGS, error.getDefaultMessage());
     }
 
+    /**
+     * @param e 错误类型
+     * @return 返回值
+     */
+    @org.springframework.web.bind.annotation.ExceptionHandler(HttpMessageNotReadableException.class)
+    @ResponseBody
+    public Result<Void> handleValidationBodyException(HttpMessageNotReadableException e) {
+        return Result.error(ErrorCode.BAD_ARGS, e.getMessage());
+    }
+
+    @org.springframework.web.bind.annotation.ExceptionHandler(ApiException.class)
+    @ResponseBody
+    public Result<Void> handleValidationBodyException(ApiException e) {
+        return Result.error(e.getCode(), e.getMessage());
+    }
+
     @org.springframework.web.bind.annotation.ExceptionHandler(value = Exception.class)
     @ResponseBody
     public Result<Void> handler(Exception e) {
         e.printStackTrace();
         log.error(e.getMessage());
-        if (e instanceof ApiException apiException) {
-            return Result.error(apiException.getCode(), apiException.getMessage());
-        } else {
-            return Result.error(ErrorCode.SYS_ERR, "服务器开小差了~ 请稍后重试~ ");
-        }
+
+        return Result.error(ErrorCode.SYS_ERR, "服务器开小差了~ 请稍后重试~ ");
     }
 }

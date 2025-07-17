@@ -9,15 +9,6 @@ import top.tresman.cxxcommon.exception.ApiException;
 
 @Data
 public class GenCodeUtils {
-    @Data
-    public static class GenParam {
-        private String jdbcUrl;
-        private String username;
-        private String password;
-        private String outputDir;
-        private String basePackage;
-    }
-
     public void doGen(GenParam genParam) throws ApiException {
         if (StringUtils.isBlank(genParam.jdbcUrl)) {
             throw new ApiException(ErrorCode.BAD_ARGS, "数据库连接参数不能为空");
@@ -42,7 +33,7 @@ public class GenCodeUtils {
                 )
                 .packageConfig(builder -> builder
                         .parent(genParam.basePackage)
-                        .entity("entity.gen")
+                        .entity("entity")
                         .mapper("mapper")
                         .service("service")
                         .serviceImpl("service.impl")
@@ -55,5 +46,14 @@ public class GenCodeUtils {
                 )
                 .templateEngine(new FreemarkerTemplateEngine())
                 .execute();
+    }
+
+    @Data
+    public static class GenParam {
+        private String jdbcUrl;
+        private String username;
+        private String password;
+        private String outputDir;
+        private String basePackage;
     }
 }

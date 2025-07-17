@@ -47,7 +47,7 @@ public class LoginInterceptor implements HandlerInterceptor {
         }
         RequestMapping requestMappingAnno = handlerMethod.getMethodAnnotation(RequestMapping.class);
         if (requestMappingAnno == null) {
-            throw new ApiException("当前访问接口没有路由名，请给RequestMapping注解添加路由名(name属性)");
+            return true;
         }
 
         Set<String> excludeRouteNameSet = new HashSet<>();
@@ -57,11 +57,12 @@ public class LoginInterceptor implements HandlerInterceptor {
 
         String routeName = requestMappingAnno.name();
 
+        log.info("请求路由名为:{}", routeName);
+
         if (excludeRouteNameSet.contains(routeName)) {
             return true;
         }
 
-        log.info("请求路由名为:{}", routeName);
         //验证token信息是否存在
         String token = request.getHeader("token");
         if (StringUtils.isEmpty(token)) {
