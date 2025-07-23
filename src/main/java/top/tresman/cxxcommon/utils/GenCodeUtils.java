@@ -9,7 +9,7 @@ import top.tresman.cxxcommon.exception.ApiException;
 
 @Data
 public class GenCodeUtils {
-    public void doGen(GenParam genParam) throws ApiException {
+    public void doGen(GenParam genParam)  {
         if (StringUtils.isBlank(genParam.jdbcUrl)) {
             throw new ApiException(ErrorCode.BAD_ARGS, "数据库连接参数不能为空");
         }

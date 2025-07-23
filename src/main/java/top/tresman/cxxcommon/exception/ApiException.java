@@ -8,7 +8,7 @@ import java.io.Serial;
 
 @Setter
 @Getter
-public class ApiException extends Exception {
+public class ApiException extends RuntimeException {
     @Serial
     private static final long serialVersionUID = 7016973589252162133L;
 

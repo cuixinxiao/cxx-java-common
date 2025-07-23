@@ -30,7 +30,7 @@ public class AuthUtils implements Serializable {
     @Resource
     private RedisUtils redisUtils;
 
-    public LoginUserDTO loginByPwd(AuthPwdContract authPwdContract, String md5) throws ApiException {
+    public LoginUserDTO loginByPwd(AuthPwdContract authPwdContract, String md5)  {
         if (authPwdContract == null) {
             throw new ApiException("账号或密码错误");
         }
