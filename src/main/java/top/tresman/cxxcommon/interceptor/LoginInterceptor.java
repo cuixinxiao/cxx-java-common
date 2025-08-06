@@ -48,7 +48,7 @@ public class LoginInterceptor implements HandlerInterceptor {
 
         String routeName = requestMappingAnno.name();
 
-        log.info("请求路由名为:{}", routeName);
+        log.info("请求路由名为:{}，请求路径为：{} {}", routeName, request.getMethod(), request.getRequestURI());
 
         if (authConfig.getNoLoginRoutes().contains(routeName)) {
             return true;
