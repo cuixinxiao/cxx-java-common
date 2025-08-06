@@ -3,8 +3,8 @@ package top.tresman.cxxcommon.utils;
 import jakarta.annotation.Resource;
 import lombok.Getter;
 import lombok.Setter;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import top.tresman.cxxcommon.config.AuthConfig;
 import top.tresman.cxxcommon.contract.AuthContract;
 import top.tresman.cxxcommon.contract.AuthPwdContract;
 import top.tresman.cxxcommon.entity.LoginUserDTO;
@@ -24,13 +24,13 @@ public class AuthUtils implements Serializable {
     @Setter
     private static LoginUserDTO loginUser;
 
-    @Value("${login-expire-sec}")
-    private Integer loginExpireSec;
+    @Resource
+    private AuthConfig authConfig;
 
     @Resource
     private RedisUtils redisUtils;
 
-    public LoginUserDTO loginByPwd(AuthPwdContract authPwdContract, String md5)  {
+    public LoginUserDTO loginByPwd(AuthPwdContract authPwdContract, String md5) {
         if (authPwdContract == null) {
             throw new ApiException("账号或密码错误");
         }
@@ -67,7 +67,7 @@ public class AuthUtils implements Serializable {
 //            handleRole(user);
         }
 
-        Long seconds = Long.valueOf(loginExpireSec);
+        Long seconds = authConfig.getLoginExpireSec();
         redisUtils.set(loginKey, user, seconds);
         redisUtils.sAdd(tokenSetKey, token);
         redisUtils.expire(tokenSetKey, seconds);

@@ -31,7 +31,7 @@ public class ExceptionHandler {
     @org.springframework.web.bind.annotation.ExceptionHandler({BindException.class})
     @ResponseBody
     public Result<Void> handleBindException(BindException e) {
-        log.error("[ @Valid异常捕获 ] " + e.getMessage());
+        log.error("[ @Valid异常捕获 ] {}", e.getMessage(), e);
         if (Objects.requireNonNull(e.getBindingResult().getFieldError()).getDefaultMessage() != null && e.getBindingResult().getFieldError().getDefaultMessage().length() > 100) {
             return Result.error(ErrorCode.BAD_ARGS, "参数错误");
         } else {
@@ -50,7 +50,7 @@ public class ExceptionHandler {
     public Result<Void> handleValidationBodyException(MethodArgumentNotValidException e) {
         List<FieldError> fieldErrors = e.getBindingResult().getFieldErrors();
 
-        FieldError error = fieldErrors.get(0);
+        FieldError error = fieldErrors.getFirst();
         for (FieldError err : fieldErrors) {
             log.warn("异常实体：{},异常字段: {},异常值: {},异常信息: {}", err.getObjectName(), err.getField(),
                     err.getRejectedValue(), err.getDefaultMessage());
@@ -66,20 +66,21 @@ public class ExceptionHandler {
     @org.springframework.web.bind.annotation.ExceptionHandler(HttpMessageNotReadableException.class)
     @ResponseBody
     public Result<Void> handleValidationBodyException(HttpMessageNotReadableException e) {
+        log.error("[ HttpMessageNotReadableException ] {}", e.getMessage(), e);
         return Result.error(ErrorCode.BAD_ARGS, e.getMessage());
     }
 
     @org.springframework.web.bind.annotation.ExceptionHandler(ApiException.class)
     @ResponseBody
     public Result<Void> handleValidationBodyException(ApiException e) {
+        log.error("[ @Valid异常捕获 ] {}", e.getMessage(), e);
         return Result.error(e.getCode(), e.getMessage());
     }
 
     @org.springframework.web.bind.annotation.ExceptionHandler(value = Exception.class)
     @ResponseBody
     public Result<Void> handler(Exception e) {
-        e.printStackTrace();
-        log.error(e.getMessage());
+        log.error(e.getMessage(), e);
 
         return Result.error(ErrorCode.SYS_ERR, "服务器开小差了~ 请稍后重试~ ");
     }

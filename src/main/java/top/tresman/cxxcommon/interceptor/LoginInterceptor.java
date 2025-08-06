@@ -5,12 +5,12 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.ModelAndView;
+import top.tresman.cxxcommon.config.AuthConfig;
 import top.tresman.cxxcommon.entity.LoginUserDTO;
 import top.tresman.cxxcommon.entity.constants.BaseRedisConstant;
 import top.tresman.cxxcommon.entity.constants.ErrorCode;
@@ -19,8 +19,6 @@ import top.tresman.cxxcommon.utils.AuthUtils;
 import top.tresman.cxxcommon.utils.RedisUtils;
 
 import java.util.Arrays;
-import java.util.HashSet;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 
@@ -32,13 +30,11 @@ import java.util.stream.Collectors;
 @Component
 public class LoginInterceptor implements HandlerInterceptor {
 
-    @Value("${no-login-routes}")
-    private String noLoginRoutes;
-
     @Resource
     private RedisUtils redisUtils;
-    @Value("${login-expire-sec}")
-    private Long loginExpireSec;
+
+    @Resource
+    private AuthConfig authConfig;
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
@@ -50,16 +46,11 @@ public class LoginInterceptor implements HandlerInterceptor {
             return true;
         }
 
-        Set<String> excludeRouteNameSet = new HashSet<>();
-        if (StringUtils.isNotBlank(noLoginRoutes)) {
-            excludeRouteNameSet = Arrays.stream(noLoginRoutes.split(",")).map(String::trim).collect(Collectors.toSet());
-        }
-
         String routeName = requestMappingAnno.name();
 
         log.info("请求路由名为:{}", routeName);
 
-        if (excludeRouteNameSet.contains(routeName)) {
+        if (authConfig.getNoLoginRoutes().contains(routeName)) {
             return true;
         }
 
@@ -96,7 +87,7 @@ public class LoginInterceptor implements HandlerInterceptor {
 
         long ttl = redisUtils.getExpire(loginKey);
         if (ttl <= 600) {
-            redisUtils.expire(loginKey, loginExpireSec);
+            redisUtils.expire(loginKey, authConfig.getLoginExpireSec());
         }
 
         return true;
