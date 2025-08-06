@@ -9,7 +9,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ResponseBody;
 import top.tresman.cxxcommon.entity.Result;
-import top.tresman.cxxcommon.entity.constants.ErrorCode;
+import top.tresman.cxxcommon.entity.constants.ErrorCodeEnum;
 
 import java.util.List;
 import java.util.Objects;
@@ -33,9 +33,9 @@ public class ExceptionHandler {
     public Result<Void> handleBindException(BindException e) {
         log.error("[ @Valid异常捕获 ] {}", e.getMessage(), e);
         if (Objects.requireNonNull(e.getBindingResult().getFieldError()).getDefaultMessage() != null && e.getBindingResult().getFieldError().getDefaultMessage().length() > 100) {
-            return Result.error(ErrorCode.BAD_ARGS, "参数错误");
+            return Result.error(ErrorCodeEnum.BAD_ARGS, "参数错误");
         } else {
-            return Result.error(ErrorCode.BAD_ARGS, e.getBindingResult().getFieldError().getDefaultMessage());
+            return Result.error(ErrorCodeEnum.BAD_ARGS, e.getBindingResult().getFieldError().getDefaultMessage());
         }
     }
 
@@ -56,7 +56,7 @@ public class ExceptionHandler {
                     err.getRejectedValue(), err.getDefaultMessage());
         }
 
-        return Result.error(ErrorCode.BAD_ARGS, error.getDefaultMessage());
+        return Result.error(ErrorCodeEnum.BAD_ARGS, error.getDefaultMessage());
     }
 
     /**
@@ -67,7 +67,7 @@ public class ExceptionHandler {
     @ResponseBody
     public Result<Void> handleValidationBodyException(HttpMessageNotReadableException e) {
         log.error("[ HttpMessageNotReadableException ] {}", e.getMessage(), e);
-        return Result.error(ErrorCode.BAD_ARGS, e.getMessage());
+        return Result.error(ErrorCodeEnum.BAD_ARGS, e.getMessage());
     }
 
     @org.springframework.web.bind.annotation.ExceptionHandler(ApiException.class)
@@ -82,6 +82,6 @@ public class ExceptionHandler {
     public Result<Void> handler(Exception e) {
         log.error(e.getMessage(), e);
 
-        return Result.error(ErrorCode.SYS_ERR, "服务器开小差了~ 请稍后重试~ ");
+        return Result.error(ErrorCodeEnum.SYS_ERR, "服务器开小差了~ 请稍后重试~ ");
     }
 }

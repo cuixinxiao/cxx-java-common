@@ -8,6 +8,7 @@ import top.tresman.cxxcommon.config.AuthConfig;
 import top.tresman.cxxcommon.contract.AuthContract;
 import top.tresman.cxxcommon.contract.AuthPwdContract;
 import top.tresman.cxxcommon.entity.LoginUserDTO;
+import top.tresman.cxxcommon.entity.constants.BaseRedisConstant;
 import top.tresman.cxxcommon.exception.ApiException;
 
 import java.io.Serial;
@@ -49,7 +50,7 @@ public class AuthUtils implements Serializable {
 
         cacheUser(loginUser, authPwdContract);
 
-        token = authPwdContract.getTokenPrefix() + token;
+        token = authPwdContract.getTokenPrefix() + ":" + token;
         loginUser.setTokenPrefix(authPwdContract.getTokenPrefix());
         loginUser.setToken(token);
 
@@ -58,9 +59,10 @@ public class AuthUtils implements Serializable {
 
     private void cacheUser(LoginUserDTO loginUser, AuthContract authContract) {
         String token = loginUser.getToken();
+        String tokenPrefix = authContract.getTokenPrefix();
         LoginUserDTO.UserInfo user = loginUser.getUser();
-        String loginKey = authContract.getLoginKey(token);
-        String tokenSetKey = authContract.getTokenSetKey();
+        String loginKey = BaseRedisConstant.getLoginKey(tokenPrefix, token);
+        String tokenSetKey = BaseRedisConstant.getUserTokenSetKey(tokenPrefix, user.getId());
 
         if (authContract.isMultiRole()) {
             // todo 后续处理多角色
@@ -71,5 +73,18 @@ public class AuthUtils implements Serializable {
         redisUtils.set(loginKey, user, seconds);
         redisUtils.sAdd(tokenSetKey, token);
         redisUtils.expire(tokenSetKey, seconds);
+    }
+
+    public void logout() {
+        String token = loginUser.getToken();
+        String tokenPrefix = loginUser.getTokenPrefix();
+        LoginUserDTO.UserInfo user = loginUser.getUser();
+        String loginKey = BaseRedisConstant.getLoginKey(tokenPrefix, token);
+        String tokenSetKey = BaseRedisConstant.getUserTokenSetKey(tokenPrefix, user.getId());
+
+        redisUtils.sRem(tokenSetKey, token);
+        redisUtils.delete(loginKey);
+
+        loginUser = null;
     }
 }

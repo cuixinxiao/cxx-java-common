@@ -1,17 +1,19 @@
 package top.tresman.cxxcommon.entity;
 
-import top.tresman.cxxcommon.entity.constants.ErrorCode;
+import lombok.Data;
+import top.tresman.cxxcommon.entity.constants.ErrorCodeEnum;
 
+@Data
 public class Result<T> {
 
-    private String code;
+    private Integer code;
 
     private String message;
 
     private T data;
 
-    public Result(String code, String message, T data) {
-        this.code = code;
+    public Result(ErrorCodeEnum codeEnum, String message, T data) {
+        this.code = codeEnum.getCode();
         this.message = message;
         this.data = data;
     }
@@ -19,44 +21,20 @@ public class Result<T> {
     public Result() {
     }
 
-    public Result(String code, String message) {
-        this.code = code;
+    public Result(ErrorCodeEnum codeEnum, String message) {
+        this.code = codeEnum.getCode();
         this.message = message;
     }
 
     public static Result<Void> success() {
-        return new Result<>(ErrorCode.OK, "success");
+        return new Result<>(ErrorCodeEnum.OK, "success");
     }
 
     public static <T> Result<T> success(T data) {
-        return new Result<>(ErrorCode.OK, "success", data);
+        return new Result<>(ErrorCodeEnum.OK, "success", data);
     }
 
-    public static <T> Result<T> error(String code, String message) {
-        return new Result<>(code, message);
-    }
-
-    public String getCode() {
-        return code;
-    }
-
-    public void setCode(String code) {
-        this.code = code;
-    }
-
-    public String getMessage() {
-        return message;
-    }
-
-    public void setMessage(String message) {
-        this.message = message;
-    }
-
-    public T getData() {
-        return data;
-    }
-
-    public void setData(T data) {
-        this.data = data;
+    public static <T> Result<T> error(ErrorCodeEnum codeEnum, String message) {
+        return new Result<>(codeEnum, message);
     }
 }

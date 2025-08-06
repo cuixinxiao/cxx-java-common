@@ -3,10 +3,6 @@ package top.tresman.cxxcommon.contract;
 import top.tresman.cxxcommon.entity.LoginUserDTO;
 
 public interface AuthContract {
-    String getLoginKey(String token);
-
-    String getTokenSetKey();
-
     Boolean isMultiRole();
 
     String getTokenPrefix();

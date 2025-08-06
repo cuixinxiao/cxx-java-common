@@ -4,8 +4,8 @@ import lombok.Getter;
 
 @Getter
 public enum SceneEnum {
-    USERS(1, "用户表", "user"),
-    ADMIN_USERS(2, "管理员表", "admin"),
+    LOGIN(1, "登录", "login"),
+    FORGET(2, "找回密码", "forget"),
     ;
     private final Integer value;
     private final String label;

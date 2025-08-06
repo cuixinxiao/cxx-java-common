@@ -20,15 +20,15 @@ public class BaseRedisConstant {
     protected static final String LOGIN_KEY = "login:%s:%s";
     protected static final String USER_TOKEN_SET_KEY = "userToken:%s:%d";
     protected static final String STS_TOKEN_KEY = "sts:%s";
-    protected static final String SMS_CODE_KEY = "sms:code:%s:%s";
+    protected static final String SMS_CODE_KEY = "sms:code:%s:%s:%s";
     protected static final String ROLE_MAP_KEY = "map:roles";
 
-    public static String getLoginKey(String referTableTypeCode, String token) {
-        return String.format(LOGIN_KEY, referTableTypeCode, token);
+    public static String getLoginKey(String tokenPrefix, String token) {
+        return String.format(LOGIN_KEY, tokenPrefix, token);
     }
 
-    public static String getUserTokenSetKey(String referTableTypeCode, Integer userId) {
-        return String.format(USER_TOKEN_SET_KEY, referTableTypeCode, userId);
+    public static String getUserTokenSetKey(String tokenPrefix, Integer userId) {
+        return String.format(USER_TOKEN_SET_KEY, tokenPrefix, userId);
     }
 
     public static String getRoleMapKey() {
@@ -39,7 +39,7 @@ public class BaseRedisConstant {
         return String.format(STS_TOKEN_KEY, providerName);
     }
 
-    public static String getSmsCodeKey(SceneEnum sceneEnum, String mobile) {
-        return String.format(SMS_CODE_KEY, sceneEnum.getCode(), mobile);
+    public static String getSmsCodeKey(String tokenPrefix, SceneEnum sceneEnum, String mobile) {
+        return String.format(SMS_CODE_KEY, tokenPrefix, sceneEnum.getCode(), mobile);
     }
 }

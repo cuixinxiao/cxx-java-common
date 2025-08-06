@@ -13,7 +13,7 @@ import org.springframework.web.servlet.ModelAndView;
 import top.tresman.cxxcommon.config.AuthConfig;
 import top.tresman.cxxcommon.entity.LoginUserDTO;
 import top.tresman.cxxcommon.entity.constants.BaseRedisConstant;
-import top.tresman.cxxcommon.entity.constants.ErrorCode;
+import top.tresman.cxxcommon.entity.constants.ErrorCodeEnum;
 import top.tresman.cxxcommon.exception.ApiException;
 import top.tresman.cxxcommon.utils.AuthUtils;
 import top.tresman.cxxcommon.utils.RedisUtils;
@@ -59,13 +59,13 @@ public class LoginInterceptor implements HandlerInterceptor {
         if (StringUtils.isEmpty(token)) {
             token = request.getParameter("token");
             if (StringUtils.isEmpty(token)) {
-                throw new ApiException("token不能为空");
+                throw new ApiException(ErrorCodeEnum.INVALID_TOKEN, "token不能为空");
             }
         }
 
         String[] split = token.split(":");
         if (split.length < 2) {
-            throw new ApiException("token格式错误");
+            throw new ApiException(ErrorCodeEnum.INVALID_TOKEN, "token格式错误");
         }
 
         String prefix = split[0];
@@ -76,7 +76,7 @@ public class LoginInterceptor implements HandlerInterceptor {
         LoginUserDTO.UserInfo userInfo = redisUtils.get(loginKey, LoginUserDTO.UserInfo.class);
         if (userInfo == null) {
             response.setStatus(401);
-            throw new ApiException(ErrorCode.INVALID_TOKEN, "用户信息登陆信息失效，请重新登陆");
+            throw new ApiException(ErrorCodeEnum.INVALID_TOKEN, "用户信息登陆信息失效，请重新登陆");
         }
 
         LoginUserDTO loginUser = new LoginUserDTO();
