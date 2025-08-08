@@ -85,7 +85,7 @@ public class LoginInterceptor implements HandlerInterceptor {
         loginUser.setUser(userInfo);
         AuthUtils.setLoginUser(loginUser);
 
-        long ttl = redisUtils.getExpire(loginKey);
+        long ttl = redisUtils.ttl(loginKey);
         if (ttl <= 600) {
             redisUtils.expire(loginKey, authConfig.getLoginExpireSec());
         }

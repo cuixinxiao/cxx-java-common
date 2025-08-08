@@ -16,7 +16,7 @@ import java.util.stream.Collectors;
 public class RedisUtils {
 
     private static final Long DEFAULT_EXPIRE_SECONDS = 7200L;
-    
+
     private static final Long DEFAULT_LOCK_OVERTIME = 10L;
 
     @Resource
@@ -44,7 +44,7 @@ public class RedisUtils {
         return redisTemplate.hasKey(k);
     }
 
-    public Long getExpire(String k) {
+    public Long ttl(String k) {
         return redisTemplate.getExpire(k);
     }
 

@@ -4,6 +4,7 @@ import lombok.Data;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.time.LocalDateTime;
 
 @Data
 public class LoginUserDTO implements Serializable {
@@ -37,8 +38,8 @@ public class LoginUserDTO implements Serializable {
          */
         private Integer lastRoleId;
 
-        private Long createdAt;
+        private LocalDateTime createdAt;
 
-        private Long updatedAt;
+        private LocalDateTime updatedAt;
     }
 }

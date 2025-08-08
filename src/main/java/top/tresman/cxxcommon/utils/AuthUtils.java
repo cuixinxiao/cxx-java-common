@@ -57,7 +57,7 @@ public class AuthUtils implements Serializable {
         return loginUser;
     }
 
-    private void cacheUser(LoginUserDTO loginUser, AuthContract authContract) {
+    public void cacheUser(LoginUserDTO loginUser, AuthContract authContract) {
         String token = loginUser.getToken();
         String tokenPrefix = authContract.getTokenPrefix();
         LoginUserDTO.UserInfo user = loginUser.getUser();
